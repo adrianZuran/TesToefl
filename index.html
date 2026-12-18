@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOEFL Interactive Simulator — 150 Soal PDF &amp; Audio Interaktif</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="btn-home" class="brand" title="Kembali ke Beranda">
+        <span class="brand-badge">TOEFL</span>
+        <div class="brand-text">
+          <strong>TOEFL Interactive Simulator (150 Soal PDF)</strong>
+          <small>Section 1 Listening (1–50) &bull; Section 2 Structure (1–40) &bull; Section 3 Reading (1–60)</small>
+        </div>
+      </button>
+    </div>
+
+    <div class="topbar-center" id="exam-header-info" hidden>
+      <div class="session-pill" id="session-label">Full TOEFL Practice</div>
+      <div class="timer-pill" id="timer-display">
+        <span class="timer-icon" aria-hidden="true">&#9201;</span>
+        <span id="timer-text">40:00</span>
+        <button id="btn-pause-timer" class="icon-btn-sm" title="Jeda/Lanjut Timer" hidden>&#10074;&#10074;</button>
+      </div>
+      <div class="progress-pill">
+        <span id="answered-count">0</span> / <span id="total-count">150</span> Terjawab
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="autosave-pill" id="autosave-badge" hidden>&#128190; Tersimpan</div>
+      <div class="mode-switch" id="global-mode-badge" title="Mode saat ini">
+        <span id="current-mode-text">Mode Interaktif</span>
+      </div>
+      <button id="btn-theme" class="btn-ghost" title="Ganti Tema Terang/Gelap" aria-label="Toggle Theme">
+        <span id="theme-icon">&#9790;</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main id="app-root">
+    <!-- ==================== VIEW 1: LANDING / DASHBOARD ==================== -->
+    <section id="view-dashboard" class="view active">
+      <!-- Auto-Saved Session Resume Banner -->
+      <div id="resume-session-banner" class="resume-banner" hidden>
+        <div class="resume-info">
+          <span class="resume-badge">&#128190; Sesi Tersimpan Ditemukan</span>
+          <div>
+            <strong id="resume-title">Full TOEFL Practice (150 Soal)</strong>
+            <div class="muted" id="resume-meta">0 terjawab &bull; Sisa waktu 40:00</div>
+          </div>
+        </div>
+        <div class="resume-actions">
+          <button id="btn-resume-session" class="btn-primary btn-sm">&#9654; Lanjutkan Simulasi</button>
+          <button id="btn-discard-session" class="btn-ghost btn-sm">Hapus Sesi</button>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <div class="hero-content">
+          <div class="hero-badges">
+            <span class="pill pill-emerald">&#127911; Audio No.12 &amp; No.13 Terpasang</span>
+            <span class="pill pill-indigo">&#128218; 150 Soal Lengkap dari PDF (Hal. 449–480)</span>
+          </div>
+          <h1>Simulasi TOEFL Practice Lengkap</h1>
+          <p class="hero-desc">
+            Seluruh 150 soal diambil dari PDF TOEFL Practice Anda: <strong>Section 1 Listening (No. 1–50)</strong> dengan pemutar interaktif <code>AUDIO NO.12 - PART B.mp3</code> &amp; <code>AUDIO NO.13 - PART C.mp3</code>, <strong>Section 2 Structure &amp; Written Expression (No. 1–40)</strong>, dan <strong>Section 3 Reading Comprehension (No. 1–60)</strong> beserta kunci jawaban Hal. 480.
+          </p>
+
+          <!-- Mode Selector -->
+          <div class="mode-selector-box">
+            <div class="mode-selector-label">Pilih Mode Simulasi:</div>
+            <div class="mode-options">
+              <label class="mode-card">
+                <input type="radio" name="sim-mode" value="interactive" checked />
+                <div class="mode-card-inner">
+                  <div class="mode-title">&#127911; Mode Latihan Interaktif</div>
+                  <p>Kontrol penuh audio (seek, -5s/+5s, kecepatan 0.85x–1.3x, pilih Audio 12/13, lompat soal), panduan alur audio, cek jawaban &amp; pembahasan instan.</p>
+                </div>
+              </label>
+              <label class="mode-card">
+                <input type="radio" name="sim-mode" value="exam" />
+                <div class="mode-card-inner">
+                  <div class="mode-title">&#128221; Mode Simulasi Ujian</div>
+                  <p>Timer ujian standar (40m / 25m / 55m), audio sekali putar tanpa kontrol seek, dan perhitungan skor TOEFL ITP (310–677) di akhir.</p>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Participant Profile Bar -->
+          <div class="profile-bar">
+            <div class="profile-field">
+              <label for="input-participant-name">Nama Peserta</label>
+              <input type="text" id="input-participant-name" placeholder="Peserta TOEFL" maxlength="60" />
+            </div>
+            <div class="profile-field profile-field-sm">
+              <label for="input-target-score">Target Skor</label>
+              <input type="number" id="input-target-score" min="310" max="677" value="550" />
+            </div>
+            <button id="btn-save-profile" class="btn-secondary btn-sm">&#128190; Simpan Profil</button>
+          </div>
+
+          <!-- Primary Quick Launch -->
+          <div class="hero-actions">
+            <button class="btn-primary btn-lg" data-launch="full">
+              <span>&#9654; Mulai Full Test Lengkap (150 Soal)</span>
+              <small>Section 1 (50) + Section 2 (40) + Section 3 (60) &bull; Total 120 Menit</small>
+            </button>
+            <button class="btn-secondary btn-lg" data-launch="section1">
+              <span>&#127911; Mulai Section 1: Listening (Soal 1–50)</span>
+              <small>Audio No.12 &amp; Audio No.13 Interaktif &bull; 40 Menit</small>
+            </button>
+          </div>
+        </div>
+
+        <!-- Audio Status Widget -->
+        <aside class="audio-inventory-card">
+          <h3>Status File Audio Listening</h3>
+          <div class="audio-file-item ready">
+            <div class="audio-file-icon">&#9989;</div>
+            <div class="audio-file-meta">
+              <strong>AUDIO NO.12 - PART B.mp3</strong>
+              <span>Isi rekaman: Part B (Soal 31–37) &bull; 05:19 &bull; Tersedia di pemutar Listening</span>
+            </div>
+            <button class="btn-mini" data-preview-audio="partB">Tes Audio</button>
+          </div>
+          <div class="audio-file-item ready">
+            <div class="audio-file-icon">&#9989;</div>
+            <div class="audio-file-meta">
+              <strong>AUDIO NO.13 - PART C.mp3</strong>
+              <span>Isi rekaman: Part C (Soal 38–50) &bull; 08:40 &bull; Tersedia di pemutar Listening</span>
+            </div>
+            <button class="btn-mini" data-preview-audio="partC">Tes Audio</button>
+          </div>
+          <div class="audio-file-item optional" id="partA-audio-box">
+            <div class="audio-file-icon" id="partA-status-icon">&#128193;</div>
+            <div class="audio-file-meta">
+              <strong id="partA-audio-name">MP3 Part A (No.11 — Opsional)</strong>
+              <span id="partA-audio-desc">PDF Hal. 449 merujuk MP3 No.11 untuk Soal 1–30. Unggah jika ada (atau putar Audio 12/13 langsung di player).</span>
+            </div>
+            <label class="btn-mini upload-label">
+              Pilih MP3
+              <input type="file" id="input-partA-audio" accept="audio/*" hidden />
+            </label>
+          </div>
+          <audio id="preview-audio-el" controls class="mini-preview-player" hidden></audio>
+        </aside>
+      </div>
+
+      <!-- Section Cards Grid -->
+      <div class="section-grid-header">
+        <h2>Pilih Section / Bagian Latihan</h2>
+        <span class="muted">Semua soal &amp; kunci jawaban bersumber langsung dari PDF (Hal. 449–480)</span>
+      </div>
+      <div class="section-cards">
+        <article class="section-card">
+          <div class="sc-top">
+            <span class="sc-badge badge-blue">Section 1 &bull; Part A, B, C</span>
+            <span class="sc-status ok">Audio Ready</span>
+          </div>
+          <h3>Listening Comprehension (Soal 1–50)</h3>
+          <p>Soal 1–30 (Part A), 31–37 (Part B - Audio No.12), dan 38–50 (Part C - Audio No.13) dengan pemilih track &amp; chapter jump interaktif.</p>
+          <div class="sc-meta">
+            <span>50 Soal</span>
+            <span>&#127911; Audio 12 &amp; 13</span>
+            <span>40 Menit</span>
+          </div>
+          <button class="btn-outline full-w" data-launch="section1">Mulai Section 1</button>
+        </article>
+
+        <article class="section-card">
+          <div class="sc-top">
+            <span class="sc-badge badge-blue">Section 1 &bull; Audio Ready</span>
+            <span class="sc-status ok">No.12 &amp; No.13</span>
+          </div>
+          <h3>Fokus Audio Part B &amp; C (Soal 31–50)</h3>
+          <p>Latihan langsung khusus bagian yang memiliki rekaman audio terlampir (<code>AUDIO NO.12</code> &amp; <code>AUDIO NO.13</code>) lengkap dengan timestamp per soal.</p>
+          <div class="sc-meta">
+            <span>20 Soal</span>
+            <span>&#127911; 13:59 Audio</span>
+            <span>20 Menit</span>
+          </div>
+          <button class="btn-outline full-w" data-launch="listeningBC">Mulai Part B &amp; C</button>
+        </article>
+
+        <article class="section-card">
+          <div class="sc-top">
+            <span class="sc-badge badge-purple">Section 2</span>
+            <span class="sc-status ok">Siap</span>
+          </div>
+          <h3>Structure &amp; Written Expression (1–40)</h3>
+          <p>15 soal melengkapi kalimat (No. 1–15) dan 25 soal identifikasi kesalahan kata bergaris bawah A/B/C/D (No. 16–40) + koreksi dari Hal. 480.</p>
+          <div class="sc-meta">
+            <span>40 Soal</span>
+            <span>25 Menit</span>
+          </div>
+          <button class="btn-outline full-w" data-launch="section2">Mulai Section 2</button>
+        </article>
+
+        <article class="section-card">
+          <div class="sc-top">
+            <span class="sc-badge badge-teal">Section 3</span>
+            <span class="sc-status ok">Siap</span>
+          </div>
+          <h3>Reading Comprehension (Soal 1–60)</h3>
+          <p>60 soal pemahaman bacaan across 10 teks/wacana (Bicycle, Energy, Hurricanes, Leeches, Tornadoes, Sequoias, Capa, Capuchin, Volunteers, Basketball).</p>
+          <div class="sc-meta">
+            <span>60 Soal</span>
+            <span>55 Menit</span>
+          </div>
+          <button class="btn-outline full-w" data-launch="section3">Mulai Section 3</button>
+        </article>
+      </div>
+
+      <!-- ==================== DATABASE & HISTORY SECTION ==================== -->
+      <div class="history-section" id="history-section">
+        <div class="section-grid-header">
+          <div>
+            <h2>&#128451; Database Hasil &amp; Riwayat Simulasi</h2>
+            <span class="muted">Semua nilai, jawaban, dan progres otomatis tersimpan di database browser (<strong id="db-engine-label">IndexedDB</strong>).</span>
+          </div>
+          <div class="db-toolbar">
+            <button id="btn-export-db" class="btn-outline btn-sm">&#11015; Export Backup (.json)</button>
+            <label class="btn-secondary btn-sm upload-label">
+              &#11014; Import Backup
+              <input type="file" id="input-import-db" accept=".json,application/json" hidden />
+            </label>
+            <button id="btn-clear-db" class="btn-ghost btn-sm" style="color:var(--red)">&#128465; Reset Database</button>
+          </div>
+        </div>
+
+        <div class="db-stats-strip" id="db-stats-strip">
+          <div class="db-stat-card">
+            <span>Total Simulasi Selesai</span>
+            <strong id="db-stat-total">0</strong>
+          </div>
+          <div class="db-stat-card">
+            <span>Skor Tertinggi</span>
+            <strong id="db-stat-best">-</strong>
+          </div>
+          <div class="db-stat-card">
+            <span>Rata-Rata Akurasi</span>
+            <strong id="db-stat-avg">-</strong>
+          </div>
+          <div class="db-stat-card">
+            <span>Status Penyimpanan</span>
+            <strong id="db-stat-status" style="color:var(--emerald)">Aktif</strong>
+          </div>
+        </div>
+
+        <div class="history-card">
+          <div id="history-empty" class="history-empty">
+            Belum ada riwayat simulasi tersimpan. Selesaikan satu simulasi atau latihan untuk menyimpannya otomatis ke database.
+          </div>
+          <div class="history-table-wrap" id="history-table-wrap" hidden>
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Peserta</th>
+                  <th>Modul</th>
+                  <th>Mode</th>
+                  <th>Skor</th>
+                  <th>Akurasi</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: SIMULATION WORKSPACE ==================== -->
+    <section id="view-simulator" class="view" hidden>
+      <!-- Section Tabs -->
+      <div class="sim-subbar">
+        <div class="part-tabs" id="part-tabs"></div>
+        <div class="sim-actions-top">
+          <button id="btn-toggle-palette" class="btn-ghost btn-sm">&#9783; Peta Soal</button>
+          <button id="btn-finish-test" class="btn-success btn-sm">&#10004; Selesai &amp; Nilai</button>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE AUDIO STUDIO BAR (Visible on Section 1 Listening) -->
+      <div id="audio-studio" class="audio-studio" hidden>
+        <div class="audio-studio-header">
+          <div class="audio-track-info">
+            <span class="live-dot" id="audio-live-dot"></span>
+            <div>
+              <div class="audio-track-title" id="audio-track-title">AUDIO NO.12 - PART B.mp3</div>
+              <div class="audio-track-subtitle" id="audio-track-subtitle">Part B &bull; Questions 31–37</div>
+            </div>
+          </div>
+
+          <div class="audio-controls-right">
+            <!-- Direct Track Switcher so user can choose Audio 12 / Audio 13 / Uploaded Part A anytime -->
+            <div class="speed-group" id="track-switcher" title="Pilih file audio yang diputar">
+              <button class="speed-btn active" data-switch-track="partB">Audio 12</button>
+              <button class="speed-btn" data-switch-track="partC">Audio 13</button>
+              <button class="speed-btn" data-switch-track="partA" id="btn-switch-partA" hidden>Audio 11</button>
+            </div>
+            <div class="speed-group" id="speed-controls">
+              <button class="speed-btn" data-speed="0.85">0.85x</button>
+              <button class="speed-btn active" data-speed="1">1x</button>
+              <button class="speed-btn" data-speed="1.15">1.15x</button>
+              <button class="speed-btn" data-speed="1.3">1.3x</button>
+            </div>
+            <button id="btn-toggle-cues" class="btn-outline btn-xs">&#128196; Panduan Alur Audio</button>
+            <label class="btn-outline btn-xs upload-label" title="Unggah MP3 Part A (No.11)">
+              &#128193; Muat MP3 Lain
+              <input type="file" id="input-partA-audio-inline" accept="audio/*" hidden />
+            </label>
+          </div>
+        </div>
+
+        <!-- Custom Interactive Player Controls + Visualizer -->
+        <div class="audio-player-row">
+          <button id="btn-play-pause" class="play-circle-btn" aria-label="Play or Pause">&#9654;</button>
+          <button id="btn-rewind" class="seek-btn" title="Mundur 5 detik">-5s</button>
+          <button id="btn-forward" class="seek-btn" title="Maju 5 detik">+5s</button>
+
+          <div class="timeline-wrap">
+            <div class="visualizer-bars" id="visualizer-bars" aria-hidden="true"></div>
+            <input type="range" id="audio-seek" class="audio-seek" min="0" max="100" value="0" step="0.1" />
+            <div class="chapter-markers" id="chapter-markers"></div>
+          </div>
+
+          <div class="time-readout">
+            <span id="audio-current-time">00:00</span> / <span id="audio-duration">00:00</span>
+          </div>
+        </div>
+
+        <!-- Chapter / Segment Jump Pills -->
+        <div class="audio-chapters-bar" id="audio-chapters-bar"></div>
+
+        <!-- Exam Mode Notice Banner -->
+        <div class="exam-audio-lock-banner" id="exam-audio-lock-banner" hidden>
+          &#128274; <strong>Mode Ujian Aktif:</strong> Audio hanya dapat diputar satu kali per track dan kontrol seek/panduan dinonaktifkan sesuai standar ujian TOEFL.
+        </div>
+
+        <!-- Synced Interactive Audio Cue Drawer -->
+        <div class="transcript-drawer" id="cues-drawer" hidden>
+          <div class="transcript-header">
+            <strong>Panduan Alur Audio Interaktif (Klik segmen untuk melompat ke menit tersebut)</strong>
+            <label class="auto-scroll-toggle">
+              <input type="checkbox" id="chk-auto-follow" checked />
+              Sinkronkan soal aktif dengan audio
+            </label>
+          </div>
+          <div class="transcript-body" id="cues-body"></div>
+        </div>
+
+        <audio id="main-audio-el" preload="metadata"></audio>
+      </div>
+
+      <!-- Main Workspace Layout (Split-pane for Reading) -->
+      <div class="workspace-layout" id="workspace-layout">
+        <!-- Reading Passage Pane (only visible on Section 3) -->
+        <aside class="passage-pane" id="passage-pane" hidden>
+          <div class="passage-header">
+            <span class="passage-badge" id="passage-badge">Passage 1</span>
+            <h3 id="passage-title">Passage Title</h3>
+          </div>
+          <div class="passage-content" id="passage-content"></div>
+        </aside>
+
+        <!-- Question Card Area -->
+        <section class="question-pane">
+          <div class="question-card" id="question-card">
+            <div class="q-header">
+              <div class="q-meta-left">
+                <span class="q-number-badge" id="q-number-badge">Soal #1</span>
+                <span class="q-section-tag" id="q-section-tag">Section 1 &bull; Part A</span>
+                <button id="btn-play-talk-audio" class="btn-audio-jump" hidden title="Putar percakapan/talk terkait">
+                  &#127911; Putar Dialog/Talk (<span id="q-talk-time">00:13</span>)
+                </button>
+                <button id="btn-play-q-audio" class="btn-audio-jump" hidden title="Putar pembacaan pertanyaan soal ini">
+                  &#128266; Putar Pertanyaan (<span id="q-audio-time">02:17</span>)
+                </button>
+              </div>
+              <div class="q-meta-right">
+                <button id="btn-flag-q" class="btn-flag" title="Tandai ragu-ragu">&#9873; Tandai</button>
+              </div>
+            </div>
+
+            <div id="q-direction-box" class="q-direction-box"></div>
+
+            <div class="q-prompt" id="q-prompt"></div>
+
+            <div class="options-list" id="options-list"></div>
+
+            <!-- Instant Check & Explanation -->
+            <div class="q-interactive-footer" id="q-interactive-footer">
+              <button id="btn-check-instant" class="btn-outline btn-sm">&#128269; Cek Jawaban Soal Ini</button>
+            </div>
+            <div class="explanation-box" id="explanation-box" hidden></div>
+
+            <!-- Prev / Next Controls -->
+            <div class="q-nav-footer">
+              <button id="btn-prev-q" class="btn-secondary">&larr; Sebelumnya</button>
+              <div class="q-nav-center">
+                <span id="q-position-indicator">1 dari 150</span>
+              </div>
+              <button id="btn-next-q" class="btn-primary">Berikutnya &rarr;</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Question Navigator Palette -->
+        <aside class="palette-pane" id="palette-pane">
+          <div class="palette-header">
+            <h3>Navigasi Soal</h3>
+            <button id="btn-close-palette" class="icon-btn-sm mobile-only">&times;</button>
+          </div>
+          <div class="palette-legend">
+            <span><i class="dot dot-current"></i> Aktif</span>
+            <span><i class="dot dot-answered"></i> Terjawab</span>
+            <span><i class="dot dot-flagged"></i> Ditandai</span>
+          </div>
+          <div class="palette-grid" id="palette-grid"></div>
+          <div class="palette-footer">
+            <button id="btn-finish-test-side" class="btn-success full-w">&#10004; Selesai &amp; Lihat Skor</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: RESULTS & REVIEW ==================== -->
+    <section id="view-results" class="view" hidden>
+      <div class="results-container">
+        <div class="results-hero">
+          <div class="score-circle-wrap">
+            <div class="score-circle">
+              <span class="score-label" id="res-score-label">Estimasi TOEFL ITP</span>
+              <strong id="res-scaled-score">520</strong>
+              <small id="res-score-range">Skala 310–677</small>
+            </div>
+          </div>
+          <div class="results-summary">
+            <h2 id="res-title">Hasil Simulasi TOEFL</h2>
+            <p id="res-subtitle">Ringkasan akurasi jawaban Anda berdasarkan Kunci Jawaban Hal. 480.</p>
+            <div class="res-stats-row">
+              <div class="stat-box">
+                <span class="stat-val" id="res-correct">0</span>
+                <span class="stat-lbl">Benar</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-val" id="res-wrong">0</span>
+                <span class="stat-lbl">Salah</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-val" id="res-unanswered">0</span>
+                <span class="stat-lbl">Kosong</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-val" id="res-accuracy">0%</span>
+                <span class="stat-lbl">Akurasi</span>
+              </div>
+            </div>
+            <div class="res-actions">
+              <button id="btn-review-answers" class="btn-primary">&#128270; Pembahasan &amp; Review Soal</button>
+              <button id="btn-retry-same" class="btn-outline">&#8635; Ulangi Simulasi Ini</button>
+              <button id="btn-back-dashboard" class="btn-ghost">&#8962; Kembali ke Beranda</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="breakdown-grid" id="res-breakdown-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="data-listening.js"></script>
+  <script src="data-structure.js"></script>
+  <script src="data-reading.js"></script>
+  <script src="db.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
