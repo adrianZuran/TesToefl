@@ -1,4 +1,4 @@
-// Client-side Persistent Database Layer (IndexedDB with localStorage fallback)
+// Database Layer: MySQL REST API with automatic IndexedDB / localStorage fallback
 // Stores: profile, activeSession, attempts
 
 window.TOEFL_DB = (() => {
@@ -8,6 +8,24 @@ window.TOEFL_DB = (() => {
 
   let dbInstance = null;
   let useFallback = false;
+  let useRemote = false;
+
+  async function apiRequest(path, options = {}) {
+    const res = await fetch(path, {
+      headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+      ...options
+    });
+    if (res.status === 404) return null;
+    if (!res.ok) {
+      let message = `HTTP ${res.status}`;
+      try {
+        const body = await res.json();
+        if (body && body.error) message = body.error;
+      } catch (_) {}
+      throw new Error(message);
+    }
+    return res.json();
+  }
 
   function readFallback() {
     try {
@@ -83,16 +101,31 @@ window.TOEFL_DB = (() => {
 
   return {
     async init() {
+      if (typeof window !== "undefined" && /^https?:$/i.test(window.location.protocol)) {
+        try {
+          const health = await apiRequest("/api/health");
+          if (health && health.ok) {
+            useRemote = true;
+            return { engine: "MySQL" };
+          }
+        } catch (_) {}
+      }
+
+      useRemote = false;
       await openDB();
       return { engine: useFallback ? "localStorage" : "IndexedDB" };
     },
 
     getEngineName() {
+      if (useRemote) return "MySQL";
       return useFallback ? "LocalStorage" : "IndexedDB";
     },
 
     // ==================== PROFILE ====================
     async getProfile() {
+      if (useRemote) {
+        return await apiRequest("/api/profile");
+      }
       const def = { id: "default", name: "Peserta TOEFL", targetScore: 550, updatedAt: Date.now() };
       if (useFallback) {
         return readFallback().profile || def;
@@ -102,6 +135,12 @@ window.TOEFL_DB = (() => {
     },
 
     async saveProfile(profileData) {
+      if (useRemote) {
+        return await apiRequest("/api/profile", {
+          method: "PUT",
+          body: JSON.stringify(profileData)
+        });
+      }
       const record = {
         id: "default",
         name: (profileData.name || "Peserta TOEFL").trim() || "Peserta TOEFL",
@@ -120,6 +159,9 @@ window.TOEFL_DB = (() => {
 
     // ==================== ACTIVE SESSION (AUTO-SAVE) ====================
     async getActiveSession() {
+      if (useRemote) {
+        return await apiRequest("/api/session");
+      }
       if (useFallback) {
         return readFallback().activeSession || null;
       }
@@ -128,6 +170,12 @@ window.TOEFL_DB = (() => {
     },
 
     async saveActiveSession(session) {
+      if (useRemote) {
+        return await apiRequest("/api/session", {
+          method: "PUT",
+          body: JSON.stringify(session)
+        });
+      }
       const record = { ...session, id: "current", updatedAt: Date.now() };
       if (useFallback) {
         const fb = readFallback();
@@ -140,6 +188,10 @@ window.TOEFL_DB = (() => {
     },
 
     async clearActiveSession() {
+      if (useRemote) {
+        await apiRequest("/api/session", { method: "DELETE" });
+        return;
+      }
       if (useFallback) {
         const fb = readFallback();
         fb.activeSession = null;
@@ -151,11 +203,17 @@ window.TOEFL_DB = (() => {
 
     // ==================== ATTEMPTS (HISTORY) ====================
     async saveAttempt(attempt) {
+      if (useRemote) {
+        return await apiRequest("/api/attempts", {
+          method: "POST",
+          body: JSON.stringify(attempt)
+        });
+      }
       const record = {
         ...attempt,
         createdAt: attempt.createdAt || Date.now()
       };
-      delete record.id; // let autoIncrement assign ID unless specified
+      delete record.id;
       if (useFallback) {
         const fb = readFallback();
         const nextId = fb.attempts.length ? Math.max(...fb.attempts.map((a) => a.id || 0)) + 1 : 1;
@@ -169,6 +227,9 @@ window.TOEFL_DB = (() => {
     },
 
     async getAllAttempts() {
+      if (useRemote) {
+        return (await apiRequest("/api/attempts")) || [];
+      }
       if (useFallback) {
         return [...(readFallback().attempts || [])].sort((a, b) => b.createdAt - a.createdAt);
       }
@@ -177,6 +238,9 @@ window.TOEFL_DB = (() => {
     },
 
     async getAttemptById(id) {
+      if (useRemote) {
+        return await apiRequest(`/api/attempts/${encodeURIComponent(id)}`);
+      }
       const numId = Number(id);
       if (useFallback) {
         return (readFallback().attempts || []).find((a) => a.id === numId) || null;
@@ -185,6 +249,10 @@ window.TOEFL_DB = (() => {
     },
 
     async deleteAttempt(id) {
+      if (useRemote) {
+        await apiRequest(`/api/attempts/${encodeURIComponent(id)}`, { method: "DELETE" });
+        return;
+      }
       const numId = Number(id);
       if (useFallback) {
         const fb = readFallback();
@@ -197,6 +265,9 @@ window.TOEFL_DB = (() => {
 
     // ==================== EXPORT / IMPORT / RESET ====================
     async exportAll() {
+      if (useRemote) {
+        return await apiRequest("/api/export");
+      }
       const [profile, activeSession, attempts] = await Promise.all([
         this.getProfile(),
         this.getActiveSession(),
@@ -216,6 +287,13 @@ window.TOEFL_DB = (() => {
       if (!payload || typeof payload !== "object") {
         throw new Error("Format file backup tidak valid.");
       }
+      if (useRemote) {
+        await apiRequest("/api/import", {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+        return;
+      }
       if (payload.profile) {
         await this.saveProfile(payload.profile);
       }
@@ -230,6 +308,10 @@ window.TOEFL_DB = (() => {
     },
 
     async clearAllDatabase() {
+      if (useRemote) {
+        await apiRequest("/api/reset", { method: "DELETE" });
+        return;
+      }
       if (useFallback) {
         localStorage.removeItem(LS_FALLBACK_KEY);
         return;

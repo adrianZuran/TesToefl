@@ -1,0 +1,14 @@
+{
+  "name": "toefl-interactive-simulator",
+  "version": "1.0.0",
+  "description": "TOEFL Interactive Simulator with Node.js + MySQL backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mysql2": "^3.12.0"
+  }
+}
